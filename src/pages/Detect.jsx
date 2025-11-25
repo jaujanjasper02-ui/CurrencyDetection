@@ -27,11 +27,11 @@ export default function Detect(){
     async function autoConvert() {
       if (!result) return
       const first = predictions[0]
-  // default to 1 USD if we can't parse a denomination
-  let amt = parseAmountFromPrediction(first) || 1
-  // clamp to reasonable range 1 - 10000 as requested
-  if (amt < 1) amt = 1
-  if (amt > 10000) amt = 10000
+      // default to 1 USD if we can't parse a denomination
+      let amt = parseAmountFromPrediction(first) || 1
+      // clamp to reasonable range 1 - 10000 as requested
+      if (amt < 1) amt = 1
+      if (amt > 10000) amt = 10000
       setConverting(true)
       setConversion(null)
       try {
@@ -78,19 +78,34 @@ export default function Detect(){
                 <div>Converting...</div>
               ) : conversion ? (
                 conversion.error ? (
-                  <div className="muted">{conversion.error}</div>
+                  // ✅ Clear error message with extra detail if available
+                  <div className="error-box" style={{color:'red', fontWeight:'bold'}}>
+                    ⚠️ Conversion Error: {conversion.error}
+                    {conversion.detail ? (
+                      <div style={{fontWeight:'normal', marginTop:4}}>
+                        Details: {conversion.detail}
+                      </div>
+                    ) : null}
+                  </div>
                 ) : (
+                  // ✅ Safe rendering – check each field type first
                   <div>
-                    <div><strong>{conversion.query.amount} USD</strong> ≈ <strong>{conversion.result} Philippine Peso</strong></div>
+                    <div>
+                      <strong>{conversion.query?.amount ?? 1} USD</strong> ≈{' '}
+                      <strong>
+                        {typeof conversion.result === 'object'
+                          ? JSON.stringify(conversion.result)
+                          : conversion.result}{' '}
+                        Philippine Peso
+                      </strong>
+                    </div>
                     <div className="muted">Rate: {conversion.info?.rate ?? '—'}</div>
-                    <div className="muted">Source: frankfurter.app</div>
+                    <div className="muted">Source: ExchangeRate-API</div>
                   </div>
                 )
               ) : (
                 <div className="muted">No conversion yet</div>
               )}
-
-              {/* no manual conversion button — conversion is automatic for any detected USD amount (1–10,000) */}
             </div>
           </div>
         </div>
